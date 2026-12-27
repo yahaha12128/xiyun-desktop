@@ -1,0 +1,128 @@
+.sysmon {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(12px, 5cqw, 22px);
+  gap: clamp(6px, 2.4cqh, 12px);
+}
+
+.sysmon__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sysmon__title {
+  font-size: clamp(12px, 3.2cqw, 14px);
+  font-weight: 500;
+}
+
+.sysmon__uptime {
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.sysmon__rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(5px, 1.8cqh, 9px);
+  min-height: 0;
+}
+
+.sysmon__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sysmon__label {
+  flex: none;
+  width: 34px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.sysmon__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+  min-width: 30px;
+}
+
+.sysmon__fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 600ms var(--ease);
+}
+
+.sysmon__fill--cpu {
+  background: var(--accent);
+}
+
+.sysmon__fill--mem {
+  background: var(--teal);
+}
+
+.sysmon__fill--disk {
+  background: var(--purple);
+}
+
+.sysmon__value {
+  flex: none;
+  min-width: 56px;
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sysmon__foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: clamp(4px, 1.6cqh, 8px);
+  border-top: 0.5px solid var(--divider);
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.sysmon--empty {
+  justify-content: center;
+  gap: 6px;
+}
+
+.sysmon__wait {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+@container (max-width: 260px) {
+  .sysmon__uptime {
+    display: none;
+  }
+  .sysmon__value {
+    min-width: 40px;
+  }
+}
+
+@container (max-height: 170px) {
+  .sysmon__foot {
+    display: none;
+  }
+}
+.sysmon__fill--gpu {
+  background: linear-gradient(90deg, #f0a85a, #ff8fbf);
+}

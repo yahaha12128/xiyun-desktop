@@ -1,0 +1,53 @@
+.count__form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.count__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.count__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.count__value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--text-1);
+}
+
+.count__value b {
+  font-family: var(--font-num);
+  font-size: clamp(30px, 11cqw, 46px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.count__value span {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.count__value em {
+  margin-left: 4px;
+  font-style: normal;
+  font-family: var(--font-num);
+  font-size: 12px;
+  color: var(--text-2);
+}

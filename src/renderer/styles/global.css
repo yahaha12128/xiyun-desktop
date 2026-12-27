@@ -1,0 +1,1296 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  background: transparent;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 侧拉面板外壳 ---------- */
+
+.shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* 贴边隐藏：A 极简细线——没有底板，一条细竖线 + 轻量箭头 */
+.edge {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease), transform 200ms var(--ease-spring);
+  z-index: 30;
+}
+
+.edge::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 1.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.shell.is-collapsed .edge {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 5000;
+}
+
+/* 极少数情况下收起动画与弹层交错：收起后弹层直接隐藏，箭头永远露在最上面 */
+.shell.is-collapsed [data-modal] {
+  display: none !important;
+}
+
+.edge:hover {
+  background: transparent;
+  opacity: 1;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.edge:hover::before {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.edge:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.edge__chevron {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -2px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+:root[data-panel-edge='left'] .edge {
+  left: 0;
+  right: auto;
+}
+
+:root[data-panel-edge='left'] .edge::before {
+  left: auto;
+  right: 4px;
+}
+
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: var(--panel-w, 480px);
+  height: 100vh;
+  border-radius: 30px 0 0 30px;
+  overflow: hidden;
+  background: var(--wallpaper-bg) center / cover no-repeat;
+  box-shadow: none;
+  isolation: isolate;
+  transition: transform 340ms var(--ease-out), opacity 180ms var(--ease) 110ms, box-shadow 260ms var(--ease);
+  will-change: transform, opacity;
+  z-index: 10;
+}
+
+/* 收起：面板滑出后透明并去掉外阴影，屏幕边缘只剩箭头把手，不再有半透明竖条 */
+.shell.is-collapsed .panel {
+  transform: translateX(100%);
+  opacity: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+:root[data-panel-edge='left'] .panel {
+  left: 0;
+  right: auto;
+  border-radius: 0 30px 30px 0;
+  box-shadow: none;
+}
+
+:root[data-panel-edge='left'] .panel::after {
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-panel-edge='left'] .shell.is-collapsed .panel {
+  transform: translateX(-100%);
+}
+
+.panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  z-index: 600;
+}
+
+.panel__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 34% at 18% -6%, rgba(255, 255, 255, 0.14), transparent 62%),
+    radial-gradient(70% 30% at 100% 104%, rgba(255, 255, 255, 0.06), transparent 60%);
+}
+
+.shell.is-editing .panel__sheen {
+  opacity: 0.6;
+}
+
+/* ---------- 纵向流主屏（M5：此刻 → 今天 → 桌面 → 工具） ---------- */
+
+.flow-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+/* 右上角常驻菜单按钮：滚动时也固定在面板右上角，Hero 滚走也能打开搜索 / 整理 / 设置 */
+.flow-menu {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 70;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
+  color: var(--on-wall-1);
+  box-shadow: inset 0 1px 0 var(--card-hi), 0 4px 14px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: background 160ms var(--ease), transform 220ms var(--ease-spring), opacity 160ms var(--ease);
+}
+
+.flow-menu:hover {
+  transform: translateY(-1px) scale(1.04);
+}
+
+.flow-menu svg {
+  display: block;
+  opacity: 0.86;
+}
+
+.flow-menu:hover {
+  background: var(--card-bg-hover);
+}
+
+.flow-menu:hover svg {
+  opacity: 1;
+}
+
+.flow-menu:active {
+  transform: scale(0.92);
+}
+
+.shell.is-editing .flow-menu {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flow {
+  height: 100%;
+  padding: 34px 28px 40px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+  transition: padding-top 220ms var(--ease);
+}
+
+.flow::-webkit-scrollbar {
+  display: none;
+}
+
+/* 整理模式：顶部给单行整理条让位；卡片编辑胶囊在卡片上沿，段头多留一点空间 */
+.flow.is-editing {
+  padding-top: 74px;
+}
+
+.flow.is-editing .flow-sec__head {
+  margin-bottom: 26px;
+}
+
+/* 整理模式不叠顶部渐隐：整理条本身已经压住滚动内容，避免条下出现一条被截断的淡影 */
+.shell.is-editing .flow-wrap.has-top .flow,
+.shell.is-editing .flow-wrap.has-top.has-bottom .flow {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 32px), transparent 100%);
+}
+
+.shell.is-editing .flow-wrap.has-top:not(.has-bottom) .flow {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* 上下边缘渐隐：用 mask 让内容自然融进壁纸，而不是盖一层实色条 */
+.flow-wrap.has-top .flow {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 46px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 46px);
+}
+
+.flow-wrap.has-bottom .flow {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent 100%);
+}
+
+.flow-wrap.has-top.has-bottom .flow {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 46px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 46px, #000 calc(100% - 32px), transparent 100%);
+}
+
+.flow__inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: flow;
+}
+
+/* 窄面板（如紧凑档 420，内容宽约 364）：保留「半宽 / 整行」设置，只把关键小字抬到 12px */
+@container flow (max-width: 520px) {
+  .flow-sec .notes__text,
+  .flow-sec .notes textarea,
+  .flow-sec .pomodoro__phase,
+  .flow-sec .todo__input,
+  .flow-sec .sysmon__row,
+  .flow-sec .sysmon__label,
+  .flow-sec .sysmon__val {
+    font-size: 12px;
+  }
+}
+
+/* ---------- 段落 ---------- */
+
+.flow-sec {
+  margin-top: 28px;
+}
+
+.flow-sec + .flow-sec {
+  margin-top: 30px;
+}
+
+.flow-sec__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 18px;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+
+.flow-sec__label {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--on-wall-1);
+  opacity: 0.86;
+  text-shadow: var(--on-wall-shadow);
+}
+
+.flow-sec__meta {
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--on-wall-2);
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--on-wall-shadow);
+}
+
+.flow-sec__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 段头里的「全部应用 ›」：紧挨同步计数，不再让入口图标孤零零占一行 */
+.flow-sec__link {
+  flex: none;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--on-wall-glass);
+  color: var(--on-wall-1);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.flow-sec__link:hover {
+  background: var(--on-wall-glass-border);
+  color: #fff;
+}
+
+:root[data-theme='light'] .flow-sec__link:hover {
+  color: var(--on-wall-1);
+}
+
+.flow-sec__empty {
+  margin: 0;
+  padding: 18px 16px;
+  border-radius: 18px;
+  border: 1px dashed var(--on-wall-glass-border);
+  background: var(--on-wall-glass);
+  color: var(--on-wall-2);
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+/* ---------- 卡片流（2 列，整行 = span 2） ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cards > .w-card[data-span='2'] {
+  grid-column: 1 / -1;
+}
+
+.w-card {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-card);
+  animation: widgetIn 320ms var(--ease-out) backwards;
+  transition: opacity var(--dur) var(--ease), filter var(--dur) var(--ease), transform var(--dur) var(--ease-spring);
+}
+
+.w-card:not(.is-editing):not(.is-dragging):hover {
+  transform: translateY(-1px);
+}
+
+.w-card:not(.is-editing):active {
+  transform: translateY(0) scale(0.997);
+}
+
+/* 每类卡片在流里的标准高度：统一节奏，组件内部靠容器查询自适应 */
+.w-card[data-widget-type='todo'] {
+  height: 252px;
+}
+
+.w-card[data-widget-type='calendar'] {
+  height: 336px;
+}
+
+.w-card[data-widget-type='music'] {
+  height: 150px;
+}
+
+/* 控制中心高度随内容：动作数量 / 主题行 / 亮度行都不会被塞进内部滚动条 */
+.w-card[data-widget-type='quick'] {
+  height: auto;
+}
+
+.w-card[data-widget-type='quick'] .w-card__surface {
+  height: auto;
+  container-type: inline-size;
+}
+
+.w-card[data-widget-type='pomodoro'],
+.w-card[data-widget-type='notes'],
+.w-card[data-widget-type='sysmon'],
+.w-card[data-widget-type='clipboard'],
+.w-card[data-widget-type='actions'],
+.w-card[data-widget-type='countdown'],
+.w-card[data-widget-type='filetray'] {
+  height: 164px;
+}
+
+.w-card[hidden] {
+  display: none;
+}
+
+.w-card__surface {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: inset 0 1px 0 var(--card-hi), var(--card-shadow);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
+  overflow: hidden;
+  container-type: size;
+  color: var(--text-1);
+  transition:
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.w-card:not(.is-editing):not(.is-dragging):hover .w-card__surface {
+  background: var(--card-bg-hover);
+}
+
+/* 卡片点击不套强调色外框；只在整理模式用细强调色描边 */
+.w-card:focus-visible {
+  outline: none;
+}
+.w-card.is-editing {
+  cursor: grab;
+  touch-action: none;
+}
+
+.w-card.is-editing .w-card__surface {
+  box-shadow: inset 0 1px 0 var(--card-hi), 0 0 0 1px var(--accent);
+}
+
+.w-card.is-editing.is-dragging {
+  cursor: grabbing;
+}
+
+.w-card.is-dimmed {
+  opacity: 0.3;
+  filter: saturate(0.55);
+  pointer-events: none;
+}
+
+.w-card.is-dragging .w-card__surface {
+  box-shadow: inset 0 1px 0 var(--card-hi), 0 0 0 1px var(--accent), 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+/* 卡片编辑控件：两枚按钮收进顶部居中的单枚胶囊，避开组件自己的右上角控件与标题 */
+.w-card__tools {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  width: max-content;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+.w-card__remove,
+.w-card__span {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.w-card__remove {
+  width: 24px;
+  font-size: 14px;
+}
+
+.w-card__span {
+  padding: 0 8px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.w-card__remove:hover {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+
+.w-card__span:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.widget-ghost {
+  position: fixed;
+  z-index: 2100;
+  transform: translate(-50%, -50%) scale(1.04);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.widget-drop-line {
+  position: fixed;
+  z-index: 2090;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 14px var(--accent-soft);
+  pointer-events: none;
+}
+
+/* ---------- 添加组件 ---------- */
+
+.flow-add {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.flow-add__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px dashed var(--on-wall-glass-border);
+  background: transparent;
+  color: var(--on-wall-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-shadow: var(--on-wall-shadow);
+  transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.flow-add__btn b {
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1;
+  margin-top: -1px;
+}
+
+.flow-add__btn:hover,
+.flow-add__btn.is-open {
+  background: var(--on-wall-glass);
+  color: var(--on-wall-1);
+  border-style: solid;
+}
+
+.add-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 40;
+  width: min(320px, 100%);
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  animation: popIn 180ms var(--ease) both;
+}
+
+.add-pop__title {
+  padding: 2px 6px 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.add-pop__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.add-pop__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms var(--ease);
+}
+
+.add-pop__item:hover {
+  background: var(--accent-soft);
+}
+
+.add-pop__item small {
+  flex: none;
+  font-family: var(--font-num);
+  font-size: 9.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.add-pop__name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 通用按钮 ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 0.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-1);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  transition: background var(--dur) var(--ease), transform 180ms var(--ease-spring), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.btn:hover {
+  background: var(--glass-bg-hover);
+}
+
+.btn:active {
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)) scale(0.95);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 500;
+}
+
+.btn--primary:hover {
+  background: var(--accent-strong);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+  padding: 0 9px;
+}
+
+.btn--ghost:hover {
+  background: var(--glass-bg);
+  color: var(--text-1);
+}
+
+.btn--ghost.is-on {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn.is-armed {
+  background: var(--danger);
+  border-color: transparent;
+  color: #fff;
+}
+
+.btn.is-armed:hover {
+  background: var(--danger);
+  opacity: 0.92;
+}
+
+/* ---------- 编辑工具条（仅整理模式出现）：单行紧凑胶囊 ---------- */
+
+.editbar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 46px;
+  padding: 0 8px 0 12px;
+  border-radius: 16px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  animation: dropIn 200ms var(--ease) both;
+}
+
+.editbar__title {
+  flex: none;
+  margin-right: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--accent-strong);
+}
+
+.editbar__spacer {
+  flex: 1;
+}
+
+.editbar .btn {
+  flex: none;
+  height: 28px;
+  font-size: 11px;
+  padding: 0 7px;
+}
+
+.editbar .btn--ghost {
+  padding: 0 6px;
+  color: var(--text-2);
+}
+
+.editbar .btn--ghost:hover {
+  color: var(--text-1);
+}
+
+.editbar .btn--primary {
+  padding: 0 11px;
+}
+
+/* 编辑条内的组件选择面板 */
+.palette {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  animation: dropIn 180ms var(--ease) both;
+}
+
+.palette__title {
+  padding: 4px 6px 8px;
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+.palette__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.palette__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.palette__item:hover {
+  background: var(--glass-bg-hover);
+}
+
+.palette__item small {
+  font-family: var(--font-num);
+  font-size: 9.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.palette__msg {
+  padding: 8px 6px 2px;
+  font-size: 11px;
+  color: var(--danger);
+}
+
+/* ---------- 组件占位 ---------- */
+
+.widget__unknown {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* ---------- 通用浮层（在面板内覆盖） ---------- */
+
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: var(--scrim);
+  backdrop-filter: blur(12px);
+  animation: fadeIn 200ms var(--ease-out) both;
+}
+
+.overlay-panel {
+  border-radius: 28px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  animation: popIn 260ms var(--ease-spring) both;
+  overflow: hidden;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes widgetIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- 滚动条 ---------- */
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-border) transparent;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--divider);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.scroll-thin:hover::-webkit-scrollbar-thumb {
+  background: var(--text-3);
+  background-clip: padding-box;
+  border: 1px solid transparent;
+}
+
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 组件内设置小面板（Todo / Notes / Calendar / Music 共用） ---------- */
+
+.pop-gear {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pop-gear:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.pop-panel {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 30;
+  min-width: 136px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--text-1);
+  animation: popIn 160ms var(--ease) both;
+}
+
+.pop-panel__title {
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+.pop-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.pop-check input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.pop-seg {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-1);
+}
+
+.pop-seg button {
+  flex: 1;
+  height: 20px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 10.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.pop-seg button:hover {
+  color: var(--text-1);
+}
+
+.pop-seg button.is-active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* 加了 GPU 行后的系统监控高度 */
+.w-card[data-widget-type='sysmon'] {
+  height: 186px;
+}
+
+/* 全透明壁纸：面板本体完全透明，只保留卡片玻璃与桌面透出 */
+:root[data-wallpaper='transparent'] .panel {
+  background: transparent;
+}
+
+:root[data-wallpaper='transparent'] .panel__sheen {
+  display: none;
+}
+
+/* 液态玻璃壁纸：柔和的流动高光叠在预设渐变上 */
+:root[data-wallpaper='liquidglass'] .panel__sheen {
+  background:
+    radial-gradient(60% 42% at 22% 18%, rgba(255, 255, 255, 0.24), transparent 65%),
+    radial-gradient(52% 40% at 80% 68%, rgba(190, 225, 255, 0.2), transparent 65%),
+    radial-gradient(42% 32% at 42% 94%, rgba(255, 196, 235, 0.14), transparent 65%);
+  animation: liquidFloat 14s ease-in-out infinite alternate;
+}
+
+@keyframes liquidFloat {
+  from {
+    transform: translate3d(-2%, -1.5%, 0) scale(1.02);
+    opacity: 0.82;
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.07);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-wallpaper='liquidglass'] .panel__sheen {
+    animation: none;
+  }
+}
+
+/* 全透明壁纸：设置页、工具箱、右键菜单、搜索栏、九宫格 / 添加应用等二级弹层提高不透明度 */
+:root[data-wallpaper='transparent'] .settings-panel,
+:root[data-wallpaper='transparent'] .overlay-panel,
+:root[data-wallpaper='transparent'] .plugin-panel,
+:root[data-wallpaper='transparent'] .ctx-menu,
+:root[data-wallpaper='transparent'] .addapps,
+:root[data-wallpaper='transparent'] .grid-panel,
+:root[data-wallpaper='transparent'] .cmdbar {
+  background: var(--modal-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* 关闭贴边隐藏后：面板内侧边缘的手动收起箭头（A 极简细线） */
+.manual-collapse {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 700;
+  width: 22px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+  opacity: 0.78;
+  cursor: pointer;
+  transition: opacity 160ms var(--ease);
+}
+
+.manual-collapse::before {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 1.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.manual-collapse span {
+  position: relative;
+  margin-left: -4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.manual-collapse:hover {
+  opacity: 1;
+}
+
+.manual-collapse:hover::before {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+:root[data-panel-edge='left'] .manual-collapse {
+  left: auto;
+  right: 0;
+}
+
+:root[data-panel-edge='left'] .manual-collapse::before {
+  right: auto;
+  left: 4px;
+}
+
+:root[data-panel-edge='left'] .manual-collapse span {
+  margin-left: 0;
+  margin-right: -4px;
+}
+
+/* Motion tokens（统一界面动效：短、稳、只动 transform/opacity） */
+:root {
+  --motion-quick: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 300ms;
+  --motion-panel: 360ms;
+  --ease-motion: cubic-bezier(0.2, 0, 0, 1);
+  --ease-motion-out: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-motion-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.overlay-backdrop {
+  animation: motionFadeIn 180ms ease-out both;
+}
+
+.settings-panel,
+.plugin-panel,
+.overlay-panel {
+  animation: motionPanelIn 300ms var(--ease-motion-out) both;
+}
+
+.palette-backdrop .cmdbar {
+  animation: motionPaletteIn 220ms var(--ease-motion-out) both;
+}
+
+@keyframes motionFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motionPanelIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes motionPaletteIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-backdrop,
+  .settings-panel,
+  .plugin-panel,
+  .overlay-panel,
+  .palette-backdrop .cmdbar,
+  .plugin-card {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

@@ -1,0 +1,1194 @@
+/* ---------- 桌面段：固定 5 列图标流（M5.1） ---------- */
+
+.apps-grid {
+  /* 图标 / 间距随面板宽度缩放：标准档 640 → 62px 图标 + 10px 列距；
+     紧凑档 420 → 约 45px 图标 + 6.5px 列距；窄到 300 时继续缩到 34px，不能和标准档一样大 */
+  --icon-size: clamp(34px, calc(var(--panel-w, 480px) * 0.108), 68px);
+  --icon-gap: clamp(5px, calc(var(--panel-w, 480px) * 0.015625), 10px);
+  --icon-row-gap: clamp(8px, calc(var(--panel-w, 480px) * 0.022), 14px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: var(--icon-gap);
+  row-gap: var(--icon-row-gap);
+  grid-auto-rows: auto;
+  align-items: start;
+}
+
+/* 标准 / 宽面板：适当放大行列间距，避免大文件夹填满后贴得太紧 */
+@container flow (min-width: 560px) {
+  .apps-grid {
+    --icon-gap: 16px;
+    --icon-row-gap: 18px;
+  }
+}
+@container flow (min-width: 760px) {
+  .apps-grid {
+    --icon-gap: 22px;
+    --icon-row-gap: 24px;
+  }
+}
+
+.apps-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 26px 16px;
+  border-radius: 18px;
+  border: 1px dashed var(--on-wall-glass-border);
+  background: var(--on-wall-glass);
+  color: var(--on-wall-2);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.home-tile {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 2px 2px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--on-wall-1);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: background 180ms var(--ease), transform 200ms var(--ease-spring);
+}
+
+.home-tile:hover .app-icon,
+.home-tile:hover .folder-face {
+  transform: translateY(-1px) scale(1.04);
+}
+
+/* 图标是 role="button" 的 div：去掉默认 outline，键盘焦点只给图标中性白环 */
+.home-tile:focus {
+  outline: none;
+}
+
+/* 悬浮 / 单击选中都不加整块背景，只在图标本身给一点点击反馈 */
+.home-tile:hover,
+.home-tile.is-selected {
+  background: transparent;
+  transform: none;
+}
+
+.home-tile:active .app-icon,
+.home-tile:active .folder-face {
+  transform: scale(0.94);
+}
+
+.home-tile.is-selected .app-icon {
+  transform: scale(0.93);
+  filter: brightness(0.9);
+}
+
+.home-tile.is-selected .folder-face {
+  transform: scale(0.97);
+  filter: brightness(0.93);
+}
+
+/* 点击只留柔和的玻璃底，不再套蓝色强调环；键盘聚焦也只给中性白环 */
+.home-tile:focus-visible {
+  outline: none;
+}
+
+.home-tile:focus-visible .app-icon {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 8px 18px rgba(0, 0, 0, 0.26);
+}
+
+/* 文件夹点击 / 键盘聚焦只留细环，不叠底部投影 */
+.home-tile:focus-visible .folder-face {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+/* 大文件夹点击 / 选中 / 悬浮都不套整块背景和底部阴影 */
+.home-tile--folder:hover,
+.home-tile--folder.is-selected {
+  background: transparent;
+  transform: none;
+}
+
+.home-tile--folder:active {
+  transform: none;
+}
+
+.home-tile--folder:hover .folder-face {
+  transform: scale(1.015);
+}
+
+/* 小米式大文件夹：占 2×2 格，3×3 格里前 8 个直接点按，第 9 格「更多」 */
+.home-tile--folder {
+  grid-column: span 2;
+  grid-row: span 2;
+  /* 小米式大文件夹：可见方块 = 2×2 四个正常图标合起来的视觉大小
+     （两列图标外沿 + 行间距；同时受 2 行格子高度约束，保证不撑开行高） */
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  padding: 4px 2px 2px;
+  gap: 5px;
+  justify-content: flex-start;
+  overflow: visible;
+}
+
+.home-tile--folder .folder-face {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: calc(var(--icon-size, 68px) * 0.3);
+}
+
+/* 「全部应用」入口：和图标同尺寸的玻璃格子，右下角带剩余数量角标 */
+.home-tile--all {
+  padding: 6px 2px 4px;
+}
+
+.home-tile__badge {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(calc(-50% + var(--icon-size, 62px) * 0.38));
+  z-index: 2;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-num);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.home-tile.is-editing .app-icon {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.home-tile.is-editing .folder-face {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+
+.home-tile__label {
+  /* 文件名最多两行，超出省略；所有格子统一预留两行高度，行高/对齐不抖 */
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.5em;
+  padding: 0 2px;
+  font-size: 11.5px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--on-wall-1);
+  opacity: 0.94;
+  text-shadow: var(--on-wall-shadow);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+}
+
+.home-tile__remove {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  z-index: 5;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background: var(--danger);
+  color: #fff;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- 拖拽落点：中心 = 合并成九宫格，边缘 = 插入到前后 ---------- */
+
+.apps-drop {
+  position: fixed;
+  z-index: 2090;
+  pointer-events: none;
+}
+
+.apps-drop--merge {
+  border-radius: 20px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft), inset 0 0 22px var(--accent-soft);
+  animation: dropPulse 760ms ease-in-out infinite alternate;
+}
+
+.apps-drop--line {
+  width: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 14px var(--accent-soft);
+}
+
+@keyframes dropPulse {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- 应用图标：优先原应用图标，缺失时回退渐变色 + 首字 ---------- */
+
+.app-icon {
+  position: relative;
+  flex: none;
+  width: var(--icon-size, 62px);
+  height: var(--icon-size, 62px);
+  border-radius: calc(var(--icon-size, 62px) * 0.26);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--c) 72%, white 28%) 0%,
+    var(--c) 52%,
+    color-mix(in srgb, var(--c) 80%, black 20%) 100%
+  );
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  transition: transform 200ms var(--ease-spring), box-shadow 200ms var(--ease);
+}
+
+.app-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(90% 60% at 28% 0%, rgba(255, 255, 255, 0.32), transparent 62%);
+  pointer-events: none;
+}
+
+.app-icon__glyph {
+  position: relative;
+  z-index: 1;
+  font-size: calc(var(--icon-size, 62px) * 0.42);
+  font-weight: 650;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* 文件类型标签（PDF / DOC / ZIP…）按字数收小字号，保证在图标内一行放下 */
+.app-icon__glyph--text {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.app-icon__glyph[data-glyph-len='2'] {
+  font-size: calc(var(--icon-size, 62px) * 0.32);
+}
+
+.app-icon__glyph[data-glyph-len='3'] {
+  font-size: calc(var(--icon-size, 62px) * 0.24);
+}
+
+.app-icon__glyph[data-glyph-len='4'] {
+  font-size: calc(var(--icon-size, 62px) * 0.19);
+}
+
+.app-icon__folder {
+  position: relative;
+  z-index: 1;
+  width: 62%;
+  height: 62%;
+  color: #fff;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+}
+
+/* 「全部应用」入口图标：透光玻璃方块的 2×2 圆点 */
+.app-icon--all {
+  background: var(--on-wall-glass);
+  border: 1px solid var(--on-wall-glass-border);
+  color: var(--on-wall-1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.app-icon--all::after {
+  display: none;
+}
+
+/* 原图标统一成「微信图标」大小的圆角方块：方形实心图标直接裁进圆角方块；
+   不规则图标（透明留白 / 圆形 / 异形）用提取出的主题色填充底，原图按 86% 居中放上去 */
+.app-icon--img {
+  background: transparent;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  border-radius: calc(var(--icon-size, 62px) * 0.26);
+}
+
+.app-icon--img::after {
+  display: none;
+}
+
+.app-icon--img.is-irregular {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--c) 76%, white 24%) 0%,
+    var(--c) 55%,
+    color-mix(in srgb, var(--c) 78%, black 22%) 100%
+  );
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.app-icon__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.app-icon--img.is-irregular .app-icon__img {
+  width: 86%;
+  height: 86%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.24));
+}
+
+/* ---------- 自绘文件夹 / 小米式大文件夹（3×3，前 8 直接点按） ---------- */
+
+.folder-face {
+  flex: none;
+  transition: transform 200ms var(--ease-spring), box-shadow 200ms var(--ease);
+  /* 填满父级（2×2 网格格），尺寸随窄边按比例缩放，与周围图标对齐 */
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 8%;
+  border-radius: calc(var(--icon-size, 62px) * 0.26);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4.5%;
+  background: var(--on-wall-glass);
+  border: 1px solid var(--on-wall-glass-border);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.folder-face__mini {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 22%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: clamp(7px, calc(var(--icon-size, 62px) * 0.13), 10px);
+  font-weight: 650;
+  line-height: 1;
+  overflow: hidden;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--c) 74%, white 26%) 0%,
+    var(--c) 58%,
+    color-mix(in srgb, var(--c) 82%, black 18%) 100%
+  );
+}
+
+.folder-face__mini--tap {
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 120ms var(--ease), filter 120ms var(--ease);
+}
+
+.folder-face__mini--tap:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
+}
+
+.folder-face__mini--tap:hover {
+  filter: brightness(1.12);
+  transform: scale(1.07);
+}
+
+.folder-face__mini--tap:active {
+  transform: scale(0.93);
+}
+
+.folder-face__mini.has-img {
+  background: transparent;
+}
+
+.folder-face__mini.has-img.is-irregular {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--c) 76%, white 24%) 0%,
+    var(--c) 55%,
+    color-mix(in srgb, var(--c) 78%, black 22%) 100%
+  );
+}
+
+.folder-face__mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.folder-face__mini.is-irregular img {
+  width: 86%;
+  height: 86%;
+}
+
+/* 空位保持占位但不显示任何边框 / 底色 */
+.folder-face__slot {
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+}
+
+.folder-face__glyph {
+  display: block;
+  font-size: clamp(7px, calc(var(--icon-size, 62px) * 0.14), 11px);
+  line-height: 1;
+}
+
+.folder-face__glyph.is-text {
+  font-size: clamp(5.5px, calc(var(--icon-size, 62px) * 0.09), 8px);
+}
+
+.folder-face__more {
+  background: var(--on-wall-glass);
+  color: var(--on-wall-1);
+  border: 0.5px solid var(--on-wall-glass-border);
+  cursor: pointer;
+  transition: background 140ms var(--ease), transform 120ms var(--ease);
+}
+
+.folder-face__more:hover {
+  background: var(--card-bg-hover);
+}
+
+.folder-face__more:active {
+  transform: scale(0.93);
+}
+
+/* ---------- 拖拽幽灵 ---------- */
+
+.tile-ghost {
+  position: fixed;
+  z-index: 2100;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.08);
+  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.42));
+}
+
+.tile-ghost .app-icon {
+  width: 58px;
+  height: 58px;
+  --icon-size: 58px;
+}
+
+.tile-ghost .folder-face {
+  width: 112px;
+  --icon-size: 58px;
+}
+
+.tile-ghost .app-icon__glyph {
+  font-size: 24px;
+}
+
+/* ---------- 九宫格内 / 通用页码 ---------- */
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pager__btn {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pager__btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pager__dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pager__dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-3);
+  opacity: 0.6;
+  cursor: pointer;
+  transition: width 160ms var(--ease), background 160ms var(--ease), opacity 160ms var(--ease);
+}
+
+.pager__dot.is-active {
+  width: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 1;
+}
+
+/* ---------- 九宫格展开面板（参考手机大文件夹：名称 + 图标网格 + 关闭，高级操作收进 ···） ---------- */
+
+/* 参考小米大文件夹展开态：纯毛玻璃模糊底，去掉边框与背景色，图标像直接浮在桌面上 */
+.grid-panel {
+  position: relative;
+  width: min(340px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 18px 18px 16px;
+  border-radius: 30px;
+  background: transparent;
+  border: 0;
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: none;
+  color: var(--text-1);
+  animation: popIn 280ms var(--ease-spring) both;
+}
+
+.grid-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.grid-panel__title {
+  min-width: 0;
+}
+
+.grid-panel__name {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.grid-panel__rename {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grid-panel__rename-input {
+  width: 170px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 0.5px solid var(--accent);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  user-select: text;
+}
+
+.grid-panel__rename-input:focus {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.grid-panel__rename-ok {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 11.5px;
+}
+
+.grid-panel__error {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--danger);
+}
+
+.grid-panel__head-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grid-panel__more,
+.grid-panel__close {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.grid-panel__more:hover,
+.grid-panel__close:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.grid-panel__close {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* 更多操作菜单 */
+.grid-panel__menu {
+  position: absolute;
+  top: 48px;
+  right: 18px;
+  z-index: 5;
+  min-width: 130px;
+  padding: 5px;
+  border-radius: 13px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  animation: popIn 180ms var(--ease-spring) both;
+}
+
+.grid-panel__menu button {
+  width: 100%;
+  display: block;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.grid-panel__menu button:hover {
+  background: var(--surface-1);
+}
+
+.grid-panel__menu button.is-danger {
+  color: var(--danger);
+}
+
+/* 真正的九宫格：3×3 图标网格铺开 */
+.grid-panel__board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 92px;
+  gap: 8px;
+  padding: 4px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.grid-cell {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 18px;
+  background: transparent;
+  border: 0;
+}
+
+.grid-cell .home-tile {
+  width: 100%;
+  height: 100%;
+  gap: 5px;
+  color: var(--text-1);
+  justify-content: center;
+}
+
+.grid-cell .home-tile:hover {
+  background: transparent;
+}
+
+.grid-cell .home-tile .home-tile__label {
+  min-height: 1.25em;
+  -webkit-line-clamp: 1;
+}
+
+.grid-cell .home-tile__label {
+  color: var(--text-1);
+  text-shadow: none;
+  font-size: 10.5px;
+}
+
+.grid-cell .app-icon {
+  --icon-size: 48px;
+}
+
+.grid-cell .app-icon__glyph {
+  font-size: 20px;
+}
+
+/* ---------- 右键菜单 ---------- */
+
+.ctx-menu {
+  position: fixed;
+  z-index: 1500;
+  min-width: 204px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  animation: popIn 180ms var(--ease-spring) both;
+}
+
+.ctx-menu__item {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ctx-menu__item:hover:not([disabled]) {
+  background: var(--accent-soft);
+}
+
+.ctx-menu__item[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ctx-menu__item.is-danger {
+  color: var(--danger);
+}
+
+.ctx-menu__check {
+  flex: none;
+  width: 14px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--accent-strong);
+}
+
+.ctx-menu__label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ctx-menu__hint {
+  flex: none;
+  font-family: var(--font-num);
+  font-size: 9.5px;
+  color: var(--text-3);
+}
+
+.ctx-menu__divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--divider);
+}
+
+/* ---------- 全部应用浮层（39 项之外的完整清单 + 搜索） ---------- */
+
+.allapps-backdrop {
+  z-index: 1200;
+}
+
+.allapps {
+  width: min(440px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 10px;
+  border-radius: 28px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  animation: popIn 280ms var(--ease-spring) both;
+}
+
+.allapps__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 10px;
+}
+
+.allapps__title {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.allapps__meta {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+.allapps__done {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.allapps__done:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.allapps__search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--glass-border);
+  color: var(--text-3);
+}
+
+.allapps__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.allapps__search input::placeholder {
+  color: var(--text-3);
+}
+
+.allapps__search:focus-within {
+  border-color: var(--accent);
+}
+
+.allapps__clear {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.allapps__clear:hover {
+  background: var(--glass-bg);
+  color: var(--text-1);
+}
+
+.allapps__body {
+  flex: 1;
+  min-height: 0;
+  max-height: min(62vh, 520px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.allapps__sec + .allapps__sec {
+  margin-top: 14px;
+}
+
+.allapps__sec-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 4px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+}
+
+.allapps__sec-head small {
+  font-family: var(--font-num);
+  font-size: 9.5px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.allapps__fold {
+  margin-left: auto;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-strong);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.allapps__fold:hover {
+  background: var(--accent-soft);
+}
+
+.allapps__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 4px;
+}
+
+.allapps__tile {
+  --icon-size: clamp(40px, calc((var(--panel-w, 480px) - 100px) / 4), 52px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 140ms var(--ease);
+}
+
+.allapps__tile:hover {
+  background: var(--glass-bg);
+}
+
+.allapps__tile:focus-visible {
+  outline: none;
+  background: var(--glass-bg);
+}
+
+.allapps__label {
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.allapps__sub {
+  max-width: 100%;
+  margin-top: -4px;
+  font-size: 9px;
+  line-height: 1.1;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.allapps__empty {
+  margin: 0;
+  padding: 30px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ---------- 添加应用浮层（开始菜单应用库） ---------- */
+.addapps-backdrop {
+  z-index: 1200;
+}
+
+.addapps {
+  width: min(390px, 100%);
+  max-height: min(86%, 560px);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 10px;
+  border-radius: 28px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  animation: popIn 280ms var(--ease-spring) both;
+}
+
+.addapps__body {
+  flex: 1;
+  min-height: 80px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.addapps__empty {
+  margin: 24px 0;
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.addapps__row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms var(--ease), transform 180ms var(--ease-spring);
+}
+
+.addapps__row:hover:not(:disabled) {
+  background: var(--surface-1);
+}
+
+.addapps__row:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.addapps__row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.addapps__row .app-icon {
+  --icon-size: 32px;
+  border-radius: 9px;
+}
+
+.addapps__name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.addapps__name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.addapps__name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9.5px;
+  color: var(--text-3);
+}
+
+.addapps__action {
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.addapps__row:not(:disabled) .addapps__action {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.addapps__foot {
+  flex: none;
+  padding-top: 10px;
+  display: flex;
+  justify-content: center;
+}

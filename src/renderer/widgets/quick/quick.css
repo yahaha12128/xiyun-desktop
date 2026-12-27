@@ -1,0 +1,328 @@
+.cc {
+  position: relative;
+  /* 高度随内容走：不再固定 236px，避免在窄 / 紧凑面板里出现卡片内嵌套滚动 */
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.2;
+  container-type: inline-size;
+}
+
+.cc__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.cc__title {
+  font-size: clamp(12px, 3.6cqw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.cc__spacer {
+  flex: 1;
+}
+
+.cc__hint {
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* ---------- 音量卡片 ---------- */
+
+.cc__volume {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px 0 6px;
+  border-radius: 13px;
+  background: var(--surface-1);
+  border: 0.5px solid var(--glass-border);
+  transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.cc__volume.is-error {
+  border-color: rgba(255, 107, 107, 0.45);
+}
+
+.cc__mute {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.cc__mute:hover {
+  background: var(--surface-2);
+}
+
+.cc__mute.is-on {
+  background: var(--danger);
+  color: #fff;
+}
+
+.cc__slider {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cc__slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--val, 60%),
+    var(--track) var(--val, 60%),
+    var(--track) 100%
+  );
+}
+
+.cc__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: transform 120ms var(--ease);
+}
+
+.cc__slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.cc__pct {
+  flex: none;
+  min-width: 34px;
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+/* 亮度条：桌面机无亮度设备时保留该行，但显示「不可用」禁用态，而不是整行消失 */
+.cc__brightness.is-disabled {
+  opacity: 0.55;
+}
+
+.cc__brightness.is-disabled .cc__slider {
+  cursor: default;
+  filter: grayscale(1);
+}
+
+.cc__brightness.is-disabled .cc__pct {
+  min-width: 0;
+  font-family: inherit;
+  font-size: 10.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* ---------- 动作网格 ---------- */
+
+.cc__grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(36px, auto);
+  gap: 6px;
+  overflow: visible;
+}
+
+.cc__tile {
+  min-width: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px 6px;
+  border-radius: 13px;
+  border: 0.5px solid var(--glass-border);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.cc__tile:hover {
+  background: var(--surface-2);
+}
+
+.cc__tile:active {
+  transform: scale(0.96);
+}
+
+.cc__tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  transition: color 150ms var(--ease);
+}
+
+.cc__tile:hover .cc__tile-icon {
+  color: var(--text-1);
+}
+
+.cc__tile-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc__tile--danger {
+  background: color-mix(in srgb, var(--amber) 9%, var(--surface-1));
+  border-color: rgba(255, 159, 67, 0.24);
+}
+
+.cc__tile--danger:hover {
+  background: color-mix(in srgb, var(--amber) 15%, var(--surface-1));
+}
+
+.cc__tile--danger .cc__tile-icon {
+  color: var(--amber);
+}
+
+.cc__tile--danger[data-action='shutdown'] {
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface-1));
+  border-color: rgba(255, 107, 107, 0.26);
+}
+
+.cc__tile--danger[data-action='shutdown']:hover {
+  background: color-mix(in srgb, var(--danger) 15%, var(--surface-1));
+}
+
+.cc__tile--danger[data-action='shutdown'] .cc__tile-icon {
+  color: var(--danger);
+}
+
+.cc__tile.is-armed {
+  background: var(--danger);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(255, 107, 107, 0.35);
+  animation: armPulse 600ms ease-in-out infinite alternate;
+}
+
+/* 深浅色切换：独占整行（跨 2 列），与动作 tile 同高，视觉更平衡 */
+.cc__tile--full {
+  grid-column: 1 / -1;
+}
+
+.cc__tile.is-armed .cc__tile-icon {
+  color: #fff;
+}
+
+@keyframes armPulse {
+  from {
+    box-shadow: 0 4px 10px rgba(255, 107, 107, 0.25);
+  }
+  to {
+    box-shadow: 0 8px 20px rgba(255, 107, 107, 0.5);
+  }
+}
+
+/* ---------- 设置面板 ---------- */
+
+.cc__panel {
+  position: absolute;
+  top: 34px;
+  right: 10px;
+  z-index: 30;
+  width: 190px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  animation: popIn 160ms var(--ease) both;
+}
+
+.cc__panel-title {
+  padding: 2px 6px 6px;
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+.cc__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cc__option:hover {
+  background: var(--surface-1);
+}
+
+.cc__option-icon {
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+
+.cc__option.is-on .cc__option-icon {
+  color: var(--accent-strong);
+}
+
+.cc__option-label {
+  flex: 1;
+}
+
+.cc__option-check {
+  width: 14px;
+  text-align: center;
+  color: var(--accent-strong);
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc__tile,
+  .cc__tile.is-armed {
+    transition: none;
+    animation: none;
+  }
+}

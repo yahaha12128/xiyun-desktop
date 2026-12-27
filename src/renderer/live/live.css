@@ -1,0 +1,190 @@
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.live-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  font-family: 'Microsoft YaHei UI', 'Segoe UI', 'PingFang SC', sans-serif;
+}
+
+.live-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  border-radius: 14px 14px 0 0;
+  background: rgba(25, 26, 29, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 0;
+  box-shadow: none;
+  overflow: hidden;
+  pointer-events: auto;
+  color: #fff;
+}
+
+.live-panel.is-collapsed {
+  width: 100%;
+  height: 100%;
+}
+
+.live-toolbar {
+  flex: none;
+  display: flex;
+  cursor: grab;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 19, 22, 0.75);
+}
+
+.live-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: nowrap;
+}
+
+.live-target__icon {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #a9f3c7, #2ec27e 65%, #138a58);
+  box-shadow: 0 0 8px rgba(46, 194, 126, 0.45);
+}
+
+.live-target__arrow {
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+.live-tool {
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.live-tool:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.live-toolbar__spacer {
+  flex: 1;
+}
+
+.live-toolbar:active {
+  cursor: grabbing;
+}
+
+.live-close {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.live-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.live-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 20px 16px;
+  scrollbar-width: thin;
+}
+
+.live-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.live-body::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.live-empty {
+  padding: 18px 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.live-entry {
+  padding: 0 0 16px;
+}
+
+.live-entry + .live-entry {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 14px;
+}
+
+.live-orig {
+  font-size: var(--live-orig, 15px);
+  line-height: 1.55;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.live-trans {
+  margin-top: 2px;
+  font-size: var(--live-trans, 22px);
+  line-height: 1.48;
+  font-weight: 700;
+  color: #fff;
+  white-space: pre-wrap;
+  word-break: break-word;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.live-trans.is-pending {
+  color: rgba(255, 255, 255, 0.42);
+  font-weight: 500;
+}
+
+.live-body.is-collapsed {
+  overflow: visible;
+  padding: 8px 20px 14px;
+}
+
+.live-panel.is-collapsed .live-entry {
+  padding: 0;
+  border-top: 0;
+}

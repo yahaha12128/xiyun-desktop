@@ -1,0 +1,367 @@
+.music {
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(8px, 3cqw, 14px);
+  padding: clamp(10px, 4cqw, 18px);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.music__spacer {
+  flex: 1;
+}
+
+.music__art {
+  position: relative;
+  flex: none;
+  width: clamp(52px, 20cqw, 92px);
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: 20%;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.35), transparent 46%),
+    linear-gradient(135deg, var(--purple), var(--accent) 56%, var(--teal));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px var(--accent-soft);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.music__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.22));
+  pointer-events: none;
+}
+
+.music__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 42%;
+  z-index: 1;
+}
+
+.music__bars i {
+  width: 4px;
+  height: 100%;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+  transform-origin: bottom;
+  animation: musicEq 1.7s ease-in-out infinite;
+}
+
+.music__bars i:nth-child(1) {
+  animation-delay: -0.9s;
+  animation-duration: 1.9s;
+}
+.music__bars i:nth-child(2) {
+  animation-delay: -0.3s;
+  animation-duration: 1.5s;
+}
+.music__bars i:nth-child(3) {
+  animation-delay: -1.2s;
+  animation-duration: 2.1s;
+}
+.music__bars i:nth-child(4) {
+  animation-delay: -0.6s;
+  animation-duration: 1.6s;
+}
+.music__bars i:nth-child(5) {
+  animation-delay: -1.5s;
+  animation-duration: 1.8s;
+}
+
+@keyframes musicEq {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.music__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.music__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.music__title {
+  font-size: clamp(12px, 4.2cqw, 15px);
+  font-weight: 600;
+}
+
+.music__badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.music__hint {
+  min-height: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+/* 正在播放：歌名 + 歌手（来自 Windows SMTC） */
+.music__now {
+  min-width: 0;
+  min-height: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.music__now-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.music__now-artist {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+.music__feedback {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 10px;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+/* 播放进度：细条 + 当前 / 总时长 */
+.music__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.music__bar {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.music__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 900ms linear;
+}
+
+.music__times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-num);
+  font-size: 9.5px;
+  color: var(--text-3);
+  line-height: 1;
+}
+
+.music__bars.is-paused i {
+  animation-play-state: paused;
+  transform: scaleY(0.32);
+}
+
+.music__controls {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.music__btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 0.5px solid var(--glass-border);
+  background: var(--surface-1);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease),
+    filter 140ms var(--ease);
+}
+
+.music__btn:hover {
+  background: var(--surface-2);
+}
+
+.music__btn:active {
+  transform: scale(0.92);
+}
+
+.music__btn--main {
+  width: 36px;
+  height: 36px;
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 16px var(--accent-soft);
+}
+
+.music__btn--main:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+.music__btn--sm {
+  width: 26px;
+  height: 26px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.music__btn--sm:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.music__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 1px;
+  background: var(--divider);
+  flex: none;
+}
+
+@container (max-height: 160px) {
+  .music__badge {
+    display: none;
+  }
+}
+
+@container (max-width: 300px) {
+  .music__art {
+    width: 48px;
+  }
+  .music__btn {
+    width: 27px;
+    height: 27px;
+  }
+  .music__btn--main {
+    width: 32px;
+    height: 32px;
+  }
+  .music__btn--sm {
+    width: 23px;
+    height: 23px;
+  }
+}
+
+/* 动态主题封面：有歌时按歌名计算色相，把首字叠在均衡器后面 */
+.music__art {
+  filter: hue-rotate(var(--art-hue, 0deg));
+  transition: filter 500ms var(--ease);
+}
+
+.music__art-char {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(clamp(52px, 20cqw, 92px) * 0.5);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.36);
+  z-index: 0;
+  user-select: none;
+}
+
+/* 可拖动进度条 */
+.music__bar {
+  position: relative;
+  height: 5px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.music__bar::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+.music__bar i {
+  transition: width 120ms linear;
+}
+
+.music__bar-thumb {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transform: translateY(-50%) scale(0.9);
+  transition: transform 160ms var(--ease-spring), left 120ms linear;
+  pointer-events: none;
+}
+
+.music__bar:hover .music__bar-thumb,
+.music__bar:focus-visible .music__bar-thumb {
+  transform: translateY(-50%) scale(1.15);
+}
+
+.music__bar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* 系统媒体缩略图（真实专辑封面） */
+.music__art.has-art {
+  background: #12121a;
+  filter: none;
+}
+
+.music__art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}

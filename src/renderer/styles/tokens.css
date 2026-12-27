@@ -1,0 +1,189 @@
+:root {
+  color-scheme: dark light;
+
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --font-num: 'Cascadia Code', 'Segoe UI', 'Microsoft YaHei UI', monospace;
+
+  --text-1: rgba(255, 255, 255, 0.94);
+  --text-2: rgba(255, 255, 255, 0.64);
+  --text-3: rgba(255, 255, 255, 0.42);
+
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-bg-hover: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-blur-px: 24px;
+  --glass-blur: blur(var(--glass-blur-px)) saturate(140%);
+
+  --surface-1: rgba(255, 255, 255, 0.075);
+  --surface-2: rgba(255, 255, 255, 0.13);
+  --track: rgba(255, 255, 255, 0.13);
+  --divider: rgba(255, 255, 255, 0.1);
+
+  /* M5 卡片材质：透光玻璃 + 发丝边 + 顶部内高光（参考 Liquid Glass / Raycast） */
+  --card-bg: rgba(255, 255, 255, 0.065);
+  --card-bg-hover: rgba(255, 255, 255, 0.092);
+  --card-border: rgba(255, 255, 255, 0.105);
+  --card-hi: rgba(255, 255, 255, 0.14);
+  --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+  /* 卡片模糊跟随设置的「毛玻璃强度」：24px 时约 18px，0 时完全关闭 */
+  --card-blur: blur(calc(var(--glass-blur-px) * 0.75)) saturate(140%);
+  --warm: #ffd58a;
+
+  --panel-bg: rgba(24, 28, 50, 0.8);
+  --panel-border: rgba(255, 255, 255, 0.16);
+  --scrim: rgba(6, 8, 20, 0.42);
+
+  --accent: #7aa2ff;
+  --accent-strong: #9db9ff;
+  --accent-soft: rgba(122, 162, 255, 0.18);
+  --teal: #4fd1c5;
+  --purple: #a78bfa;
+  --amber: #f5b955;
+  --danger: #ff6b6b;
+
+  /* 壁纸与壁纸上的前景色（由 core/theme 写入 data-wall-tone 与 --wallpaper-bg） */
+  --wallpaper-bg:
+    radial-gradient(120% 65% at 10% 0%, rgba(64, 209, 255, 0.55) 0%, rgba(64, 209, 255, 0) 55%),
+    radial-gradient(90% 60% at 100% 18%, rgba(165, 107, 255, 0.55) 0%, rgba(165, 107, 255, 0) 60%),
+    radial-gradient(110% 55% at 40% 105%, rgba(255, 92, 168, 0.35) 0%, rgba(255, 92, 168, 0) 62%),
+    linear-gradient(165deg, #04081a 0%, #0a1230 46%, #1a1142 100%);
+  --on-wall-1: rgba(255, 255, 255, 0.96);
+  --on-wall-2: rgba(255, 255, 255, 0.74);
+  --on-wall-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+  --on-wall-glass: rgba(255, 255, 255, 0.14);
+  --on-wall-glass-border: rgba(255, 255, 255, 0.22);
+  --on-wall-hover: rgba(255, 255, 255, 0.18);
+
+  --radius-card: 22px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.26);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.42);
+
+  /* 动效：ease-out 用于位移/展开，spring 用于弹层与按压缩放，更接近 iOS / HarmonyOS 的跟手手感 */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur: 240ms;
+}
+
+/* 浅色壁纸（如「樱霞」）上用深色文字，保证图标名、段头可读 */
+:root[data-wall-tone='light'] {
+  --on-wall-1: rgba(30, 24, 44, 0.92);
+  --on-wall-2: rgba(30, 24, 44, 0.72);
+  --on-wall-shadow: 0 1px 4px rgba(255, 255, 255, 0.65);
+  --on-wall-glass: rgba(255, 255, 255, 0.42);
+  --on-wall-glass-border: rgba(30, 24, 44, 0.12);
+  --on-wall-hover: rgba(255, 255, 255, 0.55);
+}
+
+/* 浅色主题由 App 解析「跟随系统」后写到 data-theme，避免媒体查询与手动切换互相打架 */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --text-1: rgba(20, 24, 44, 0.92);
+  --text-2: rgba(20, 24, 44, 0.6);
+  --text-3: rgba(20, 24, 44, 0.4);
+
+  /* 浅色主题：只用极淡的墨色发丝线定边界，不再用白色描边（白边压在浅色壁纸上像没对齐的框） */
+  --glass-bg: rgba(255, 255, 255, 0.64);
+  --glass-bg-hover: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(20, 24, 44, 0.08);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-blur: blur(var(--glass-blur-px)) saturate(130%);
+
+  --surface-1: rgba(255, 255, 255, 0.5);
+  --surface-2: rgba(20, 24, 44, 0.07);
+  --track: rgba(20, 24, 44, 0.1);
+  --divider: rgba(20, 24, 44, 0.09);
+
+  --card-bg: rgba(255, 255, 255, 0.56);
+  --card-bg-hover: rgba(255, 255, 255, 0.72);
+  --card-border: rgba(20, 24, 44, 0.07);
+  --card-hi: rgba(255, 255, 255, 0.55);
+  --card-shadow: 0 10px 28px rgba(40, 52, 96, 0.1);
+  --card-blur: blur(calc(var(--glass-blur-px) * 0.75)) saturate(130%);
+  --warm: #b0651a;
+
+  --panel-bg: rgba(252, 252, 255, 0.9);
+  --panel-border: rgba(20, 24, 44, 0.08);
+  --scrim: rgba(70, 80, 120, 0.24);
+
+  --accent: #3f6fe0;
+  --accent-strong: #2f5cd0;
+  --accent-soft: rgba(63, 111, 224, 0.14);
+  --teal: #1a9e93;
+  --purple: #7c5cf0;
+  --amber: #d98a1f;
+  --danger: #e04848;
+
+  --shadow-card: 0 12px 30px rgba(40, 52, 96, 0.14);
+  --shadow-pop: 0 24px 60px rgba(40, 52, 96, 0.26);
+}
+
+/* ---------- 强调色（深色） ---------- */
+:root[data-accent='blue'] {
+  --accent: #5b88ff;
+  --accent-strong: #8fb0ff;
+  --accent-soft: rgba(91, 136, 255, 0.22);
+}
+:root[data-accent='violet'] {
+  --accent: #8f6bff;
+  --accent-strong: #b39aff;
+  --accent-soft: rgba(143, 107, 255, 0.22);
+}
+:root[data-accent='teal'] {
+  --accent: #22b3a6;
+  --accent-strong: #5fd6ca;
+  --accent-soft: rgba(34, 179, 166, 0.2);
+}
+:root[data-accent='amber'] {
+  --accent: #e8a13a;
+  --accent-strong: #f5c06e;
+  --accent-soft: rgba(232, 161, 58, 0.2);
+}
+:root[data-accent='rose'] {
+  --accent: #ec6a9c;
+  --accent-strong: #f696b8;
+  --accent-soft: rgba(236, 106, 156, 0.2);
+}
+
+/* ---------- 强调色（浅色下加深，保证白字与浅底上的可读性） ---------- */
+:root[data-theme='light'][data-accent='blue'] {
+  --accent: #3d6fe8;
+  --accent-strong: #2b56c9;
+  --accent-soft: rgba(61, 111, 232, 0.14);
+}
+:root[data-theme='light'][data-accent='violet'] {
+  --accent: #7452e8;
+  --accent-strong: #5c3ccf;
+  --accent-soft: rgba(116, 82, 232, 0.14);
+}
+:root[data-theme='light'][data-accent='teal'] {
+  --accent: #0f9488;
+  --accent-strong: #0b7a70;
+  --accent-soft: rgba(15, 148, 136, 0.14);
+}
+:root[data-theme='light'][data-accent='amber'] {
+  --accent: #cf8120;
+  --accent-strong: #ad6a12;
+  --accent-soft: rgba(207, 129, 32, 0.16);
+}
+:root[data-theme='light'][data-accent='rose'] {
+  --accent: #d94a82;
+  --accent-strong: #b9376b;
+  --accent-soft: rgba(217, 74, 130, 0.14);
+}
+
+/* 全透明壁纸下，设置 / 二级菜单等弹层使用更实的底色，避免透出后方内容看花 */
+:root {
+  --modal-bg: rgba(20, 22, 42, 0.96);
+}
+
+:root[data-theme='light'] {
+  --modal-bg: rgba(247, 246, 252, 0.97);
+}

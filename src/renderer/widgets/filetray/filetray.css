@@ -1,0 +1,93 @@
+.filetray {
+  position: relative;
+  border-radius: 16px;
+  transition: background 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+
+.filetray.is-dragover {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.tray__row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.tray__row:hover {
+  background: var(--surface-1);
+}
+
+.tray__main {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tray__main .app-icon {
+  --icon-size: 22px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.tray__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tray__hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+/* 原生拖出：拖手柄或整行都行，编辑布局模式下自动关闭避免抢卡片拖动 */
+.tray__row[draggable='true'] {
+  cursor: grab;
+}
+
+.tray__row[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.tray__grip {
+  flex: none;
+  width: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.55;
+  transition: opacity 140ms var(--ease), color 140ms var(--ease);
+  cursor: grab;
+  user-select: none;
+}
+
+.tray__row:hover .tray__grip {
+  opacity: 1;
+  color: var(--text-2);
+}

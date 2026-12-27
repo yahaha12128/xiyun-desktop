@@ -1,0 +1,80 @@
+.clip__row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.clip__row:hover {
+  background: var(--surface-1);
+}
+
+.clip__row.is-pinned {
+  background: var(--accent-soft);
+}
+
+.clip__text {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.clip__pin {
+  opacity: 0.55;
+  font-size: 11px;
+}
+
+.clip__row.is-pinned .clip__pin,
+.clip__row:hover .clip__pin {
+  opacity: 1;
+  color: var(--accent-strong);
+}
+
+.tool__btn.is-off {
+  color: var(--text-3);
+}
+
+/* 图片记录 */
+.clip__row.is-image {
+  align-items: flex-start;
+}
+
+.clip__row.is-image .clip__text {
+  height: auto;
+  padding: 4px 6px;
+}
+
+.clip__image {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.clip__image img {
+  width: 64px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  flex: none;
+}
+
+.clip__image-meta {
+  font-size: 9.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+}

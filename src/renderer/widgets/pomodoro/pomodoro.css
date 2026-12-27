@@ -1,0 +1,314 @@
+.pomo {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: clamp(8px, 5.5cqw, 16px);
+  font-size: 12px;
+  line-height: 1.2;
+  --pomo-color: var(--accent);
+}
+
+.pomo--short {
+  --pomo-color: var(--teal);
+}
+
+.pomo--long {
+  --pomo-color: var(--purple);
+}
+
+.pomo__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.pomo__title {
+  font-size: clamp(12px, 6cqw, 14px);
+  font-weight: 600;
+}
+
+.pomo__today {
+  font-family: var(--font-num);
+  font-size: 10px;
+  color: var(--text-2);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  white-space: nowrap;
+}
+
+.pomo__spacer {
+  flex: 1;
+}
+
+.pomo__cycle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.pomo__cycle i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--track);
+  transition: background 200ms var(--ease);
+}
+
+.pomo__cycle i.is-on {
+  background: var(--pomo-color);
+}
+
+.pomo__gear {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pomo__gear:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.pomo__dial {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* 圆环必须严格贴合拨盘区域：只写 height:100% 时 SVG 的固有尺寸会把网格撑大并溢出到按钮上 */
+.pomo__ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 132px;
+  max-height: 132px;
+}
+
+.pomo__ring-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 6;
+}
+
+.pomo__ring-fill {
+  fill: none;
+  stroke: var(--pomo-color);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 240ms linear, stroke 200ms var(--ease);
+}
+
+.pomo__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.pomo__time {
+  font-family: var(--font-num);
+  font-size: clamp(15px, 10cqw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.pomo__state {
+  font-size: 9.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.pomo__controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pomo__btn {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0.5px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
+}
+
+.pomo__btn:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.pomo__btn:active {
+  transform: scale(0.92);
+}
+
+.pomo__btn--main {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: var(--pomo-color);
+  color: #fff;
+  box-shadow: 0 6px 16px var(--accent-soft);
+}
+
+.pomo__btn--main:hover {
+  background: var(--pomo-color);
+  filter: brightness(1.08);
+  color: #fff;
+}
+
+.pomo__panel {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 30;
+  width: 168px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--panel-bg);
+  border: 0.5px solid var(--panel-border);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: popIn 160ms var(--ease) both;
+}
+
+.pomo__panel-title {
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+.pomo__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.pomo__row-label {
+  flex: 1;
+  color: var(--text-2);
+}
+
+.pomo__step {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pomo__step:hover {
+  background: var(--surface-2);
+}
+
+.pomo__num {
+  width: 22px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text-1);
+}
+
+.pomo__zen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+  font-size: 10.5px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.pomo__zen input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.pomo__hint {
+  font-size: 9.5px;
+  color: var(--text-3);
+  line-height: 1.35;
+}
+
+/* 小尺寸（2×2 在小屏上只有 152–170px）：压缩头部与按钮，把高度尽量留给圆环 */
+@container (max-height: 200px) {
+  .pomo {
+    padding: 7px 9px;
+    gap: 3px;
+  }
+  .pomo__head {
+    gap: 4px;
+  }
+  .pomo__title {
+    font-size: 12px;
+  }
+  .pomo__gear {
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+  }
+  .pomo__controls {
+    gap: 6px;
+  }
+  .pomo__btn {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+  .pomo__btn--main {
+    width: 28px;
+    height: 28px;
+  }
+  .pomo__time {
+    font-size: clamp(14px, 9.5cqw, 20px);
+  }
+  .pomo__state,
+  .pomo__today,
+  .pomo__cycle {
+    display: none;
+  }
+}

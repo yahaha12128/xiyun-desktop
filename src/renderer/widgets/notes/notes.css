@@ -1,0 +1,139 @@
+/* 便签：和其它卡片共用同一套玻璃材质与文字墨色，只保留色点作为便签自己的标识 */
+.notes {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: clamp(8px, 5cqw, 16px);
+  background: transparent;
+  color: var(--text-1);
+}
+
+.notes__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  min-height: 20px;
+}
+
+.notes__dots {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 3px;
+  margin: -5px -3px;
+  overflow: hidden;
+}
+
+.notes__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: var(--dot);
+  opacity: 0.42;
+  cursor: pointer;
+  transition: opacity 140ms var(--ease), transform 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+
+.notes__dot:hover {
+  opacity: 0.8;
+}
+
+.notes__dot.is-active {
+  opacity: 1;
+  transform: scale(1.15);
+  box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3.2px var(--dot);
+}
+
+.notes__tool {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.notes__tool:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.notes .pop-gear {
+  color: var(--text-2);
+}
+
+.notes .pop-gear:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.notes__swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--card-bg), 0 0 0 2.5px currentColor;
+  opacity: 0.85;
+}
+
+.notes__text {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0 2px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: clamp(12px, 4.6cqw, 14px);
+  line-height: 1.55;
+  user-select: text;
+}
+
+.notes__text::placeholder {
+  color: var(--text-3);
+}
+
+.notes--small .notes__text {
+  font-size: clamp(11px, 4cqw, 12.5px);
+}
+
+.notes--large .notes__text {
+  font-size: clamp(13px, 5.4cqw, 16px);
+}
+
+.notes__foot {
+  flex: none;
+  align-self: flex-end;
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--font-num);
+  white-space: nowrap;
+}
+
+@container (max-height: 130px) {
+  .notes__foot {
+    display: none;
+  }
+  .notes__text {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
