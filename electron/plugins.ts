@@ -39,7 +39,6 @@ import type {
   PdfResult,
   PdfSplitRequest,
   SaveDataRequest,
-  ShotState,
   TranslateResult,
   TranslateVoiceResult,
   LiveLine,
@@ -798,9 +797,8 @@ let shotMode: 'copy' | 'ocr' | 'ocr-text' | 'record' = 'copy';
 let shotOcrLang = 'auto';
 let shotOcrSettled = true;
 let shotOwner: (() => BrowserWindow | null) | null = null;
-let shotState: ShotState | null = null;
 
-/** 参考 PixPin 的自由截图：不冻结、不隐藏主面板，直接透明全屏框选；松手后再抓屏 */
+/** 参考 PixPin 的自由截图：透明全屏覆盖层，看得见实时桌面；松手后再抓当前屏幕 */
 export async function openShotOverlay(getWindow: () => BrowserWindow | null, mode: 'copy' | 'ocr' | 'ocr-text' | 'record' = 'copy'): Promise<boolean> {
   shotMode = mode;
   shotOwner = getWindow;
@@ -813,18 +811,6 @@ export async function openShotOverlay(getWindow: () => BrowserWindow | null, mod
   const point = screen.getCursorScreenPoint();
   const display = screen.getDisplayNearestPoint(point);
   shotDisplay = display;
-  // 先把屏幕抓成静态底图：透明全屏窗口在部分机器上会渲染成不透明灰底，改为直接显示这张底图
-  const base = await captureDisplay(display, 4096);
-  shotState = base
-    ? {
-        dataUrl: base.dataUrl,
-        width: base.width,
-        height: base.height,
-        displayWidth: display.bounds.width,
-        displayHeight: display.bounds.height,
-        displayScale: display.scaleFactor || 1,
-      }
-    : null;
   const win = new BrowserWindow({
     x: display.bounds.x,
     y: display.bounds.y,
@@ -876,7 +862,6 @@ export async function openShotOverlay(getWindow: () => BrowserWindow | null, mod
     if (shotWindow === win) shotWindow = null;
     if (shotDisplay) shotDisplay = null;
     shotBusy = false;
-    shotState = null;
     if (!shotOcrSettled) {
       shotOcrSettled = true;
       try {
@@ -926,15 +911,10 @@ async function captureShotRegion(raw: unknown): Promise<boolean> {
       shotBusy = false;
       return true;
     }
-    // 优先用打开选区层时抓到的静态底图（选区层不再依赖透明窗口）；没有再退回实时抓屏
-    let shot: CaptureResult | null = shotState
-      ? { dataUrl: shotState.dataUrl, width: shotState.width, height: shotState.height }
-      : null;
-    if (!shot) {
-      win.hide();
-      await new Promise((resolve) => setTimeout(resolve, 140));
-      shot = await captureDisplay(display, 4096);
-    }
+    // 先隐藏透明选区层，再抓实时屏幕：主面板和其他窗口保持原样，不冻结画面
+    win.hide();
+    await new Promise((resolve) => setTimeout(resolve, 180));
+    const shot = await captureDisplay(display, 4096);
     if (!shot) {
       if (!win.isDestroyed()) {
         win.show();
@@ -943,8 +923,9 @@ async function captureShotRegion(raw: unknown): Promise<boolean> {
       shotBusy = false;
       return false;
     }
-    const rx = shot.width / vw;
-    const ry = shot.height / vh;
+    // 选区坐标是覆盖层内的 DIP；按整块显示器的桌面坐标映射，避免窗口高度没盖住任务栏时被拉伸
+    const rx = shot.width / display.bounds.width;
+    const ry = shot.height / display.bounds.height;
     const sx = Math.max(0, Math.min(shot.width - 1, Math.round(x * rx)));
     const sy = Math.max(0, Math.min(shot.height - 1, Math.round(y * ry)));
     const sw = Math.max(1, Math.min(shot.width - sx, Math.round(w * rx)));
@@ -1471,7 +1452,7 @@ export function registerPluginIpc(getWindow: () => BrowserWindow | null = () => 
       /* ignore */
     }
   });
-  ipcMain.handle('shot:state', () => shotState);
+  ipcMain.handle('shot:state', () => null);
   ipcMain.handle('shot:capture', (_event, raw: unknown) => captureShotRegion(raw));
   ipcMain.handle('shot:close', () => {
     if (shotWindow && !shotWindow.isDestroyed()) {

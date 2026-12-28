@@ -26,8 +26,7 @@ if (process.env.FUDAO_USER_DATA) {
   app.setPath('userData', path.join(app.getPath('appData'), 'fudao-desktop'));
 }
 
-// 内存优化：同站点的窗口尽量复用渲染进程
-app.commandLine.appendSwitch('process-per-site');
+// 注意：不要启用 process-per-site；截图覆盖层与主窗口共用渲染进程时，透明全屏层会被渲染成灰底
 
 // Windows 应用用户模型 id：系统通知与任务栏分组用，安装版与 appId 保持一致
 if (process.platform === 'win32') {

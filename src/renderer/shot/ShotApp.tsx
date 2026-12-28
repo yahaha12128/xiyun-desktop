@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from 'react';
-import type { ShotState } from '@shared/ipc';
 import { api } from '@/bridge/api';
 import './shot.css';
 
@@ -19,23 +18,11 @@ function clamp(value: number, min: number, max: number): number {
 export function ShotApp() {
   const [sel, setSel] = useState<Rect | null>(null);
   const [error, setError] = useState('');
-  const [base, setBase] = useState<ShotState | null>(null);
   const draggingRef = useRef<{ x: number; y: number } | null>(null);
   const busyRef = useRef(false);
 
   const close = useCallback(() => {
     void api.invoke('shot:close').catch(() => undefined);
-  }, []);
-
-  useEffect(() => {
-    if (api.kind !== 'electron') return undefined;
-    let alive = true;
-    void api.invoke('shot:state').then((state) => {
-      if (alive && state?.dataUrl) setBase(state);
-    }).catch(() => undefined);
-    return () => {
-      alive = false;
-    };
   }, []);
 
   useEffect(() => {
@@ -141,7 +128,6 @@ export function ShotApp() {
         close();
       }}
     >
-      {base && <img className="shot-img" src={base.dataUrl} alt="" draggable={false} />}
       {(!sel || sel.w < 1 || sel.h < 1) && <div className="shot-dim" />}
       {sel && sel.w >= 1 && sel.h >= 1 && (
         <div
