@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { HomeItem } from '@shared/schema';
+import { api } from '@/bridge/api';
 import { useLayoutStore } from '@/core/layout/store';
 import { useSettingsStore } from '@/core/settings/store';
 import { startEdgeScroll } from '@/ui/edgeScroll';
@@ -299,6 +300,15 @@ export function HomeApps({ onLaunch, onOpenFolder, onOpenAll, onAdd }: HomeAppsP
             item={item}
             selected={selectedId === item.id}
             editing={editMode}
+            draggable={!editMode && item.kind !== 'folder' && !!item.path}
+            onDragStart={(id, event) => {
+              const entry = doc.apps.find((candidate) => candidate.id === id);
+              if (!entry || entry.kind === 'folder' || !entry.path) return;
+              // HTML5 dragstart 只用于通知主进程发起系统原生文件拖拽，可拖进聊天 / 资源管理器
+              event.preventDefault();
+              event.stopPropagation();
+              void api.invoke('files:start-drag', entry.path).catch(() => undefined);
+            }}
             onPointerDown={onPointerDown}
             onActivate={activateByKeyboard}
             onRemove={editMode && item.kind === 'folder' ? handleDissolve : undefined}

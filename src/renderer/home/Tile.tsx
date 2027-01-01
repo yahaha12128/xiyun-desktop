@@ -1,5 +1,6 @@
 import {
   useRef,
+  type DragEvent as ReactDragEvent,
   type HTMLAttributes,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -254,6 +255,9 @@ export interface HomeTileProps {
   selected?: boolean;
   editing?: boolean;
   openMode?: OpenMode;
+  /** 普通模式下允许系统原生拖拽，把文件 / 快捷方式拖进其他窗口 */
+  draggable?: boolean;
+  onDragStart?: (id: string, event: ReactDragEvent<HTMLDivElement>) => void;
   onPointerDown?: (id: string, event: ReactPointerEvent) => void;
   onActivate?: (id: string) => void;
   onRemove?: (id: string) => void;
@@ -281,6 +285,8 @@ export function HomeTile({
   selected,
   editing,
   openMode = 'single',
+  draggable,
+  onDragStart,
   onPointerDown,
   onActivate,
   onRemove,
@@ -300,6 +306,10 @@ export function HomeTile({
         folder ? `${item.name} 大文件夹，${item.apps.length} 个应用，前 8 个可直接打开` : item.name
       }
       title={folder ? `${item.name} · 大文件夹（${item.apps.length}）｜前 8 个可直接点按` : item.name}
+      draggable={draggable}
+      onDragStart={(event) => {
+        if (draggable) onDragStart?.(item.id, event);
+      }}
       onPointerDown={(event) => onPointerDown?.(item.id, event)}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
