@@ -1,7 +1,7 @@
 {
   "name": "fudao-desktop",
   "private": true,
-  "version": "0.19.62",
+  "version": "0.19.63",
   "description": "汐云桌面 — 不打断当前窗口的右侧工作台（纵向流侧拉面板）",
   "main": "dist-electron/electron/main.js",
   "scripts": {

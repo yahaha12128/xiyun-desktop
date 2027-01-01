@@ -1345,7 +1345,7 @@ export function SettingsPanel() {
               <img className="settings__about-logo" src="./xiyun-icon.png" alt="" aria-hidden="true" />
               <div className="settings__about-name">汐云桌面</div>
               <div className="settings__about-tagline">汐上云端</div>
-              <div className="settings__about-ver">版本 {version || '0.19.62'} · {APP_MILESTONE}</div>
+              <div className="settings__about-ver">版本 {version || '0.19.63'} · {APP_MILESTONE}</div>
               <div className="settings__block">
                 <div className="settings__block-head">
                   <div className="settings__label">更新与安装</div>
